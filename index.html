@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bharat Pashudhan App - Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      text-align: center;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 20px auto;
+      width: 400px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    select, input {
+      padding: 10px;
+      margin: 10px 0;
+      width: 90%;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      background: #27ae60;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #219150;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #ecf0f1;
+    }
+    .healthy { color: green; font-weight: bold; }
+    .attention { color: red; font-weight: bold; }
+    img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🐄 Bharat Pashudhan App (Demo)</h1>
+
+  <div class="card">
+    <h3>Select Animal Type</h3>
+    <select id="animalType">
+      <option value="">-- Select --</option>
+      <option value="cow">Cow</option>
+      <option value="others">Others</option>
+    </select>
+
+    <div id="uploadSection" style="display:none;">
+      <h3>Upload Cow Image</h3>
+      <input type="file" id="cowImage" accept="image/*">
+      <button onclick="analyzeCow()">Analyze</button>
+    </div>
+
+    <div class="result" id="resultBox" style="display:none;">
+      <h3>📊 Analysis Result</h3>
+      <p><b>Body Length:</b> <span id="length"></span> px</p>
+      <p><b>Body Height:</b> <span id="height"></span> px</p>
+      <p><b>Estimated Weight:</b> <span id="weight"></span> kg</p>
+      <p><b>Status:</b> <span id="status"></span></p>
+      <img id="preview" src="" alt="Cow Preview">
+    </div>
+  </div>
+
+  <script>
+    const animalType = document.getElementById("animalType");
+    const uploadSection = document.getElementById("uploadSection");
+    const resultBox = document.getElementById("resultBox");
+    const preview = document.getElementById("preview");
+
+    animalType.addEventListener("change", function() {
+      if (this.value === "cow") {
+        uploadSection.style.display = "block";
+      } else {
+        uploadSection.style.display = "none";
+        resultBox.style.display = "none";
+        alert("⚠ Currently, only Cow analysis is supported.");
+      }
+    });
+
+    function analyzeCow() {
+      const fileInput = document.getElementById("cowImage");
+      if (fileInput.files.length === 0) {
+        alert("Please upload a cow image first!");
+        return;
+      }
+
+      // Preview uploaded image
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        preview.src = e.target.result;
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+
+      // Mock analysis results (demo values)
+      let bodyLength = Math.floor(Math.random() * 300) + 200;
+      let bodyHeight = Math.floor(Math.random() * 200) + 150;
+      let estimatedWeight = Math.round((bodyLength * bodyHeight) / 1000);
+
+      let healthStatus = estimatedWeight > 250 ? 
+        "<span class='healthy'>Healthy ✅</span>" : 
+        "<span class='attention'>Needs Attention ⚠</span>";
+
+      // Show results
+      document.getElementById("length").innerText = bodyLength;
+      document.getElementById("height").innerText = bodyHeight;
+      document.getElementById("weight").innerText = estimatedWeight;
+      document.getElementById("status").innerHTML = healthStatus;
+
+      resultBox.style.display = "block";
+    }
+  </script>
+
+</body>
+</html>
