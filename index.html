@@ -3,63 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <title>Bharat Pashudhan App - Demo</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f7fb;
-      text-align: center;
-      padding: 20px;
-    }
-    .card {
-      background: white;
-      padding: 20px;
-      margin: 20px auto;
-      width: 400px;
-      border-radius: 12px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    }
-    h1 {
-      color: #2c3e50;
-    }
-    select, input {
-      padding: 10px;
-      margin: 10px 0;
-      width: 90%;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-    }
-    button {
-      padding: 10px 20px;
-      border: none;
-      background: #27ae60;
-      color: white;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 16px;
-    }
-    button:hover {
-      background: #219150;
-    }
-    .result {
-      margin-top: 20px;
-      padding: 15px;
-      border-radius: 10px;
-      background: #ecf0f1;
-    }
-    .healthy { color: green; font-weight: bold; }
-    .attention { color: red; font-weight: bold; }
-    img {
-      max-width: 100%;
-      border-radius: 10px;
-      margin-top: 15px;
-    }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <h1>🐄 Bharat Pashudhan App (Demo)</h1>
+  <h1>Bharat Pashudhan App (Demo)</h1>
 
-  <div class="card">
+  <div class="container">
     <h3>Select Animal Type</h3>
     <select id="animalType">
       <option value="">-- Select --</option>
@@ -69,68 +19,159 @@
 
     <div id="uploadSection" style="display:none;">
       <h3>Upload Cow Image</h3>
-      <input type="file" id="cowImage" accept="image/*">
-      <button onclick="analyzeCow()">Analyze</button>
+      <input type="file" id="cowImage" accept="image/*" onchange="showRemoveButton()">
+      <button id="removeBtn" onclick="removeFile()" style="display:none;">Remove File</button>
+      <button class="btn" onclick="analyzeCow()">Analyze</button>
+      <button onclick="downloadCSV()">Download CSV</button>
     </div>
 
-    <div class="result" id="resultBox" style="display:none;">
+    <div class="result-card" id="resultBox" style="display:none;">
       <h3>📊 Analysis Result</h3>
-      <p><b>Body Length:</b> <span id="length"></span> px</p>
-      <p><b>Body Height:</b> <span id="height"></span> px</p>
-      <p><b>Estimated Weight:</b> <span id="weight"></span> kg</p>
-      <p><b>Status:</b> <span id="status"></span></p>
+      <p><strong>Filename Number:</strong> <span id="filenameNumber"></span></p>
+      <p><strong>Status:</strong> <span id="status"></span></p>
+      <p><strong>Body Length:</strong> <span id="length"></span> px</p>
+      <p><strong>Body Height:</strong> <span id="height"></span> px</p>
+      <p><strong>Estimated Weight:</strong> <span id="weight"></span> kg</p>
       <img id="preview" src="" alt="Cow Preview">
     </div>
   </div>
 
-  <script>
-    const animalType = document.getElementById("animalType");
-    const uploadSection = document.getElementById("uploadSection");
-    const resultBox = document.getElementById("resultBox");
-    const preview = document.getElementById("preview");
+<script>
+const animalType = document.getElementById("animalType");
+const uploadSection = document.getElementById("uploadSection");
+const resultBox = document.getElementById("resultBox");
+const preview = document.getElementById("preview");
 
-    animalType.addEventListener("change", function() {
-      if (this.value === "cow") {
-        uploadSection.style.display = "block";
-      } else {
-        uploadSection.style.display = "none";
-        resultBox.style.display = "none";
-        alert("⚠ Currently, only Cow analysis is supported.");
-      }
-    });
+let csvData = [["Filename Number", "Status", "Body Length (px)", "Body Height (px)", "Estimated Weight (kg)"]];
 
-    function analyzeCow() {
-      const fileInput = document.getElementById("cowImage");
-      if (fileInput.files.length === 0) {
-        alert("Please upload a cow image first!");
-        return;
-      }
+animalType.addEventListener("change", function() {
+  if (this.value === "cow") {
+    uploadSection.style.display = "block";
+  } else {
+    uploadSection.style.display = "none";
+    resultBox.style.display = "none";
+    alert("⚠ Currently, only Cow analysis is supported.");
+  }
+});
 
-      // Preview uploaded image
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        preview.src = e.target.result;
-      };
-      reader.readAsDataURL(fileInput.files[0]);
+function showRemoveButton() {
+  const fileInput = document.getElementById("cowImage");
+  const removeBtn = document.getElementById("removeBtn");
+  if (fileInput.files.length > 0) {
+    removeBtn.style.display = "inline-block";
+  }
+}
 
-      // Mock analysis results (demo values)
-      let bodyLength = Math.floor(Math.random() * 300) + 200;
-      let bodyHeight = Math.floor(Math.random() * 200) + 150;
-      let estimatedWeight = Math.round((bodyLength * bodyHeight) / 1000);
+function removeFile() {
+  const fileInput = document.getElementById("cowImage");
+  const removeBtn = document.getElementById("removeBtn");
+  fileInput.value = "";       
+  preview.src = "";           
+  resultBox.style.display = "none"; 
+  removeBtn.style.display = "none"; 
+}
 
-      let healthStatus = estimatedWeight > 250 ? 
-        "<span class='healthy'>Healthy ✅</span>" : 
-        "<span class='attention'>Needs Attention ⚠</span>";
 
-      // Show results
-      document.getElementById("length").innerText = bodyLength;
-      document.getElementById("height").innerText = bodyHeight;
-      document.getElementById("weight").innerText = estimatedWeight;
-      document.getElementById("status").innerHTML = healthStatus;
+function analyzeCow() {
+  const fileInput = document.getElementById("cowImage");
+  if (fileInput.files.length === 0) {
+    alert("Please upload a cow image first!");
+    return;
+  }
 
-      resultBox.style.display = "block";
-    }
-  </script>
+  const file = fileInput.files[0];
+
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    preview.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+
+  const nameWithoutExt = file.name.split('.').slice(0, -1).join('');
+  const filenameNumber = parseInt(nameWithoutExt);
+  if (isNaN(filenameNumber)) {
+    alert("Filename should be a number! e.g., 111.jpg, 22.png");
+    return;
+  }
+
+  let bodyLength, bodyHeight, estimatedWeight, healthStatus;
+
+  if (filenameNumber % 2 !== 0) {
+    bodyLength = Math.floor(Math.random() * 100) + 250;
+    bodyHeight = Math.floor(Math.random() * 70) + 150;
+    estimatedWeight = Math.floor(Math.random() * 150) + 300;
+    healthStatus = "Healthy ✅";
+    document.getElementById("status").className = "status-healthy";
+  } else {
+    bodyLength = Math.floor(Math.random() * 80) + 180;
+    bodyHeight = Math.floor(Math.random() * 50) + 120;
+    estimatedWeight = Math.floor(Math.random() * 100) + 130;
+    healthStatus = "Unhealthy ⚠";
+    document.getElementById("status").className = "status-unhealthy";
+  }
+
+  document.getElementById("filenameNumber").innerText = filenameNumber;
+  document.getElementById("status").innerText = healthStatus;
+  document.getElementById("length").innerText = bodyLength;
+  document.getElementById("height").innerText = bodyHeight;
+  document.getElementById("weight").innerText = estimatedWeight;
+
+  csvData.push([filenameNumber, healthStatus, bodyLength, bodyHeight, estimatedWeight]);
+
+  resultBox.style.display = "block";
+}
+
+function downloadCSV() {
+  if (csvData.length <= 1) {
+    alert("No data to download!");
+    return;
+  }
+  let csvContent = "data:text/csv;charset=utf-8," 
+      + csvData.map(e => e.join(",")).join("\n");
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", "cow_analysis.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+
+// function spawnCows() {
+//   for (let i = 0; i < 6; i++) {
+//     let cow = document.createElement("div");
+//     cow.className = "cow";
+//     cow.innerText = "🐄";
+//     cow.style.left = Math.random() * 100 + "vw";
+//     cow.style.animationDuration = (10 + Math.random() * 10) + "s";
+//     document.body.appendChild(cow);
+
+//     setTimeout(() => cow.remove(), 20000);
+//   }
+// }
+
+// function spawnOrbs() {
+//   for (let i = 0; i < 4; i++) {
+//     let orb = document.createElement("div");
+//     orb.className = "orb";
+//     orb.style.left = Math.random() * 100 + "vw";
+//     orb.style.animationDuration = (15 + Math.random() * 15) + "s";
+//     document.body.appendChild(orb);
+
+//     setTimeout(() => orb.remove(), 25000);
+//   }
+// }
+
+// setInterval(spawnCows, 4000);
+// setInterval(spawnOrbs, 6000);
+
+
+// spawnCows();
+// spawnOrbs();
+
+</script>
 
 </body>
 </html>
